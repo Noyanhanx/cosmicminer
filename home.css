@@ -1,0 +1,118 @@
+@font-face {
+  font-family: "Chakra Petch";
+  src: url("fonts/ChakraPetch-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --bg: #07080d;
+  --ink-1: #eeeae2;      /* birincil yazı: hafif sıcak beyaz */
+  --ink-2: #a7a39b;      /* ikincil */
+  --ink-3: #6d6a64;      /* soluk */
+  --line: rgba(238, 234, 226, 0.09);
+  --ore: #f2a33a;        /* tek vurgu: cevher ışığı */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink-1);
+  font: 400 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+/* yazının okunduğu sol taraf sakin kalsın */
+.shade {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, rgba(7, 8, 13, .9) 0%, rgba(7, 8, 13, .7) 38%, rgba(7, 8, 13, 0) 66%);
+}
+
+.top, main, .foot { position: relative; z-index: 2; }
+
+.top {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 24px 32px;
+}
+.brand { display: flex; align-items: center; gap: 12px; color: var(--ink-1); text-decoration: none; }
+.brand img { border-radius: 8px; }
+.brand span { white-space: nowrap; font: 700 18px/1 "Chakra Petch", system-ui, sans-serif; letter-spacing: .02em; }
+
+.lang-switch { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: rgba(7, 8, 13, .55); }
+.lang-switch button {
+  background: none; border: 1px solid transparent; border-radius: 8px;
+  color: var(--ink-3); font: 500 14px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  padding: 10px 12px; min-height: 40px; cursor: pointer; transition: color .15s var(--ease), border-color .15s var(--ease);
+}
+.lang-switch .short { display: none; }
+.lang-switch button:hover { color: var(--ink-1); }
+.lang-switch button[aria-pressed="true"] { color: var(--ink-1); background: rgba(238, 234, 226, .08); }
+.lang-switch button:focus-visible, .store:focus-visible, .foot a:focus-visible { outline: 2px solid var(--ore); outline-offset: 3px; }
+
+main { padding: 0 32px; }
+
+.hero {
+  min-height: calc(100vh - 84px - 120px);
+  max-width: 760px;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 40px 0 64px;
+}
+.kicker {
+  margin: 0 0 20px;
+  color: var(--ore);
+  font: 500 13px/1 ui-monospace, "SFMono-Regular", Consolas, monospace;
+  letter-spacing: .04em;
+}
+h1 {
+  margin: 0 0 24px;
+  font: 700 clamp(44px, 5.4vw, 80px)/.98 "Chakra Petch", system-ui, sans-serif;
+  letter-spacing: -.01em;
+}
+.lead { margin: 0 0 36px; max-width: 30em; color: var(--ink-2); font-size: 18px; }
+
+.stores { display: flex; flex-wrap: wrap; gap: 12px; }
+.store {
+  display: inline-flex; align-items: center; gap: 12px;
+  height: 60px; padding: 0 22px 0 18px;
+  background: #000; color: #f4f4f6; text-decoration: none;
+  border: 1px solid rgba(244, 244, 246, .28); border-radius: 12px;
+  transition: border-color .15s var(--ease), transform .1s var(--ease);
+}
+.store:hover { border-color: rgba(244, 244, 246, .6); }
+.store:active { transform: scale(.98); }
+.store span { display: flex; flex-direction: column; font: 600 21px/1.05 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.01em; }
+.store small { font-size: 11px; font-weight: 500; letter-spacing: .02em; color: #d6d6da; margin-bottom: 3px; }
+
+.facts {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px;
+  max-width: 1040px;
+  padding: 40px 0 72px;
+  border-top: 1px solid var(--line);
+}
+.fact .num { color: var(--ore); font: 500 13px/1 ui-monospace, "SFMono-Regular", Consolas, monospace; }
+.fact h2 { margin: 12px 0 8px; font: 700 22px/1.2 "Chakra Petch", system-ui, sans-serif; }
+.fact p { margin: 0; color: var(--ink-2); font-size: 16px; }
+
+.foot { padding: 24px 32px 40px; border-top: 1px solid var(--line); background: rgba(7, 8, 13, .7); }
+.foot nav { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.foot a { color: var(--ink-2); text-decoration: none; font-size: 15px; transition: color .15s var(--ease); }
+.foot a:hover { color: var(--ink-1); }
+.foot p { margin: 16px 0 0; color: var(--ink-3); font-size: 13px; }
+
+@media (max-width: 760px) {
+  .top { padding: 16px 20px; }
+  .lang-switch .full { display: none; }
+  .lang-switch .short { display: inline; }
+  main { padding: 0 20px; }
+  .shade { background: linear-gradient(180deg, rgba(7, 8, 13, .2) 0%, rgba(7, 8, 13, .55) 45%, rgba(7, 8, 13, .85) 100%); }
+  .hero { min-height: auto; padding: 30vh 0 48px; }
+  h1 { font-size: 44px; }
+  .lead { font-size: 17px; }
+  .store { height: 56px; }
+  .facts { grid-template-columns: 1fr; gap: 28px; }
+  .foot { padding: 24px 20px 36px; }
+}
