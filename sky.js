@@ -1,4 +1,5 @@
-// Arka plan: kodla kurulan özgün 3B uzay gemileri (oyundaki gemilerden bağımsız), yıldızlar ve motor ışıkları.
+// Arka plan: WebGL yıldızlar + oyunun 3B modellerinden render edilmiş gemiler (ships/*.webp; 15 Aralık 2026:
+// eski kutu gemiler "çok kötü görünüyor" dendiği için kaldırıldı). Gemiler DOM görüntüsü olarak süzülür, motor ışığı CSS.
 // Dış kütüphane yok, düz WebGL. Hareket azaltma tercihinde tek kare çizilir; sekme gizliyken durur.
 (function () {
   var canvas = document.getElementById("sky");
@@ -36,122 +37,6 @@
     return [m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14]];
   }
 
-  // ---------- mesh kurucu ----------
-  function Mesh() { this.v = []; this.glows = []; }
-  Mesh.prototype.tri = function (a, b, c, col) {
-    var ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
-    var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz) || 1;
-    nx /= l; ny /= l; nz /= l;
-    [a, b, c].forEach(function (p) { this.v.push(p[0], p[1], p[2], nx, ny, nz, col[0], col[1], col[2]); }, this);
-  };
-  Mesh.prototype.quad = function (a, b, c, d, col) { this.tri(a, b, c, col); this.tri(a, c, d, col); };
-  // 8 köşeli kutu: arka yüz (z0) ve ön yüz (z1) ayrı genişlikte olabilir (sivrilen gövdeler)
-  Mesh.prototype.hull = function (cx, cy, z0, z1, w0, h0, w1, h1, col, oy1) {
-    oy1 = oy1 || 0;
-    var b = [[cx - w0, cy - h0, z0], [cx + w0, cy - h0, z0], [cx + w0, cy + h0, z0], [cx - w0, cy + h0, z0]];
-    var f = [[cx - w1, cy - h1 + oy1, z1], [cx + w1, cy - h1 + oy1, z1], [cx + w1, cy + h1 + oy1, z1], [cx - w1, cy + h1 + oy1, z1]];
-    this.quad(f[0], f[1], f[2], f[3], col);               // ön
-    this.quad(b[1], b[0], b[3], b[2], col);               // arka
-    this.quad(b[3], f[3], f[2], b[2], col);               // üst
-    this.quad(b[0], b[1], f[1], f[0], col);               // alt
-    this.quad(b[0], f[0], f[3], b[3], col);               // sol
-    this.quad(b[1], b[2], f[2], f[1], col);               // sağ
-  };
-  Mesh.prototype.box = function (cx, cy, cz, sx, sy, sz, col) { this.hull(cx, cy, cz - sz, cz + sz, sx, sy, sx, sy, col); };
-  // Z ekseni boyunca silindir / koni
-  Mesh.prototype.cyl = function (cx, cy, z0, z1, r0, r1, col, n) {
-    n = n || 12;
-    for (var i = 0; i < n; i++) {
-      var a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2;
-      var p0 = [cx + Math.cos(a0) * r0, cy + Math.sin(a0) * r0, z0], p1 = [cx + Math.cos(a1) * r0, cy + Math.sin(a1) * r0, z0];
-      var q0 = [cx + Math.cos(a0) * r1, cy + Math.sin(a0) * r1, z1], q1 = [cx + Math.cos(a1) * r1, cy + Math.sin(a1) * r1, z1];
-      this.quad(p0, p1, q1, q0, col);
-      this.tri([cx, cy, z1], q0, q1, col);
-      this.tri([cx, cy, z0], p1, p0, col);
-    }
-  };
-  // halka (X-Y düzleminde, Z'de kalınlık)
-  Mesh.prototype.ring = function (cz, r0, r1, depth, col, n) {
-    n = n || 28;
-    for (var i = 0; i < n; i++) {
-      var a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2;
-      var c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
-      var zf = cz + depth, zb = cz - depth;
-      this.quad([c0 * r1, s0 * r1, zb], [c1 * r1, s1 * r1, zb], [c1 * r1, s1 * r1, zf], [c0 * r1, s0 * r1, zf], col);
-      this.quad([c1 * r0, s1 * r0, zb], [c0 * r0, s0 * r0, zb], [c0 * r0, s0 * r0, zf], [c1 * r0, s1 * r0, zf], col);
-      this.quad([c0 * r0, s0 * r0, zf], [c0 * r1, s0 * r1, zf], [c1 * r1, s1 * r1, zf], [c1 * r0, s1 * r0, zf], col);
-      this.quad([c1 * r0, s1 * r0, zb], [c1 * r1, s1 * r1, zb], [c0 * r1, s0 * r1, zb], [c0 * r0, s0 * r0, zb], col);
-    }
-  };
-  Mesh.prototype.glow = function (x, y, z, size, col) { this.glows.push([x, y, z, size, col]); };
-
-  var HULL = [0.46, 0.47, 0.5], DARK = [0.2, 0.21, 0.24], PALE = [0.72, 0.7, 0.66], RUST = [0.52, 0.3, 0.17];
-  var ORE = [0.95, 0.62, 0.22], TEAL = [0.25, 0.62, 0.66], ENG = [0.55, 0.8, 1.0], ENG_W = [1.0, 0.62, 0.3];
-
-  // Gemi 1: yük taşıyıcı (omurga, konteynerler, önde kabin, üç motor)
-  function hauler() {
-    var m = new Mesh();
-    m.box(0, 0, 0, 0.6, 0.6, 9, DARK);                       // omurga
-    var cols = [PALE, RUST, HULL, PALE, [0.36, 0.42, 0.34], RUST];
-    for (var i = 0; i < 6; i++) {                            // konteyner sıraları
-      var z = -6.5 + i * 2.5;
-      m.box(-1.5, 0.2, z, 0.9, 1.1, 1.1, cols[i]);
-      m.box(1.5, 0.2, z, 0.9, 1.1, 1.1, cols[(i + 3) % 6]);
-      m.box(0, 1.6, z, 0.9, 0.5, 1.1, cols[(i + 1) % 6]);
-    }
-    m.hull(0, 0.4, 8.6, 12.4, 1.8, 1.4, 1.1, 0.8, HULL, -0.2);  // kabin
-    m.box(0, 0.9, 11.4, 0.9, 0.18, 0.7, [0.08, 0.1, 0.13]);  // cam
-    m.box(0, 2.0, 9.4, 0.08, 0.8, 0.08, PALE);               // anten
-    m.hull(0, 0, -11.5, -9, 2.4, 1.6, 2.0, 1.3, HULL);        // motor bloğu
-    [-1.3, 0, 1.3].forEach(function (x) {
-      m.cyl(x, 0, -13.2, -11.4, 0.75, 0.55, DARK, 10);
-      m.glow(x, 0, -13.6, 2.4, ENG);
-    });
-    m.glow(1.9, 1.3, 11, 0.5, [1, 0.3, 0.25]);               // seyir ışıkları
-    m.glow(-1.9, 1.3, 11, 0.5, [0.3, 1, 0.45]);
-    return m;
-  }
-
-  // Gemi 2: önleyici (yassı ok gövde, iki yan motor kapsülü)
-  function interceptor() {
-    var m = new Mesh();
-    m.hull(0, 0, -3, 5.5, 1.3, 0.45, 0.15, 0.12, HULL);        // gövde
-    m.hull(0, 0.4, -1.5, 2.5, 0.55, 0.35, 0.3, 0.12, [0.08, 0.1, 0.13], -0.05); // kokpit
-    m.hull(0, -0.1, -3, 1.5, 4.2, 0.12, 1.2, 0.08, DARK);      // kanat
-    m.box(0, -0.05, 0.2, 2.6, 0.13, 0.15, ORE);               // kanat şeridi
-    [-3.6, 3.6].forEach(function (x) {
-      m.cyl(x, -0.1, -3.4, 1.0, 0.5, 0.4, HULL, 10);
-      m.cyl(x, -0.1, -3.9, -3.4, 0.42, 0.5, DARK, 10);
-      m.glow(x, -0.1, -4.2, 1.6, ENG_W);
-    });
-    m.glow(0, 0, -3.3, 1.1, ENG_W);
-    return m;
-  }
-
-  // Gemi 3: halkalı araştırma gemisi (uzun gövde, dönmeyen yaşam halkası, güneş kanatları)
-  function ringship() {
-    var m = new Mesh();
-    m.cyl(0, 0, -7, 7, 0.9, 0.9, PALE, 14);
-    m.cyl(0, 0, 7, 9.5, 0.9, 0.2, HULL, 14);                  // burun
-    m.cyl(0, 0, -9, -7, 1.3, 0.9, DARK, 14);
-    m.ring(0, 4.2, 5.0, 0.6, HULL, 32);
-    for (var i = 0; i < 4; i++) {                             // halka kolları
-      var a = i * Math.PI / 2 + Math.PI / 4;
-      var c = Math.cos(a), s = Math.sin(a);
-      m.quad([c * 0.8 - s * 0.15, s * 0.8 + c * 0.15, 0.2], [c * 4.2 - s * 0.15, s * 4.2 + c * 0.15, 0.2],
-             [c * 4.2 + s * 0.15, s * 4.2 - c * 0.15, 0.2], [c * 0.8 + s * 0.15, s * 0.8 - c * 0.15, 0.2], DARK);
-    }
-    m.box(0, 0, -4.2, 6.5, 0.06, 1.2, [0.1, 0.16, 0.28]);      // güneş paneli
-    m.box(0, 0, -4.2, 0.08, 6.5, 1.2, [0.1, 0.16, 0.28]);
-    m.box(0, 0, 3.5, 1.2, 1.2, 0.8, TEAL);
-    m.glow(0, 0, -9.6, 3.0, ENG);
-    for (var j = 0; j < 8; j++) {                             // halka pencereleri
-      var b = j / 8 * Math.PI * 2;
-      m.glow(Math.cos(b) * 4.6, Math.sin(b) * 4.6, 0.62, 0.35, [1.0, 0.82, 0.55]);
-    }
-    return m;
-  }
-
   // ---------- gölgelendiriciler ----------
   function prog(vs, fs) {
     function sh(t, src) { var s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; }
@@ -160,31 +45,12 @@
     gl.linkProgram(p);
     return p;
   }
-  var solid = prog(
-    "attribute vec3 p;attribute vec3 n;attribute vec3 c;uniform mat4 M;uniform mat4 VP;varying vec3 vn;varying vec3 vc;varying vec3 wp;varying float d;" +
-    "void main(){vec4 w=M*vec4(p,1.);wp=p;vn=normalize(mat3(M)*n);vc=c;vec4 q=VP*w;d=q.w;gl_Position=q;}",
-    "precision mediump float;varying vec3 vn;varying vec3 vc;varying vec3 wp;varying float d;uniform vec3 bg;uniform float fogNear;uniform float fogFar;" +
-    "float h(vec3 q){return fract(sin(dot(floor(q*1.3),vec3(12.9898,78.233,37.719)))*43758.5453);}" +
-    "void main(){vec3 N=normalize(vn);vec3 key=normalize(vec3(0.55,0.62,0.56));vec3 rim=normalize(vec3(-0.7,-0.2,-0.6));" +
-    "float k=max(dot(N,key),0.);float r=pow(max(dot(N,rim),0.),2.);" +
-    "vec3 col=vc*(0.6+0.4*h(wp));" +                                   // plaka plaka ton farkı
-    "vec3 lit=col*(0.16+k*vec3(1.35,1.2,1.02))+r*vec3(0.16,0.26,0.4);" +
-    "float f=clamp((d-fogNear)/(fogFar-fogNear),0.,1.);gl_FragColor=vec4(mix(lit,bg,f*0.85),1.);}"
-  );
   var pts = prog(
     "attribute vec3 p;attribute vec4 c;attribute float s;uniform mat4 VP;uniform float px;varying vec4 vc;" +
     "void main(){vec4 q=VP*vec4(p,1.);gl_Position=q;gl_PointSize=max(1.,s*px/q.w);vc=c;}",
     "precision mediump float;varying vec4 vc;void main(){vec2 u=gl_PointCoord*2.-1.;float r=dot(u,u);if(r>1.)discard;" +
     "float a=exp(-r*4.);gl_FragColor=vec4(vc.rgb*a*vc.a,1.);}"
   );
-
-  function upload(mesh) {
-    var b = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, b);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mesh.v), gl.STATIC_DRAW);
-    return { buf: b, count: mesh.v.length / 9, glows: mesh.glows };
-  }
-  var models = [upload(hauler()), upload(interceptor()), upload(ringship())];
 
   // ---------- yıldızlar ----------
   var STAR_N = 900, starData = [];
@@ -199,16 +65,6 @@
   var starBuf = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, starBuf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(starData), gl.STATIC_DRAW);
-  var glowBuf = gl.createBuffer();
-
-  // ---------- uçuşlar: her gemi yavaşça ekranı çaprazlama geçer, çıkınca karşıdan yeniden girer ----------
-  var flights = [
-    { m: 0, z: -80, y: 16, speed: 2.2, dir: -1, len: 140, t: 0.62, s: 1.6 },
-    { m: 1, z: -40, y: -13, speed: 6.5, dir: 1, len: 90, t: 0.2, s: 1.2 },
-    { m: 2, z: -120, y: 24, speed: 1.3, dir: 1, len: 170, t: 0.78, s: 2.1 },
-    { m: 1, z: -52, y: 20, speed: 5.0, dir: -1, len: 110, t: 0.45, s: 1.0 },
-    { m: 0, z: -190, y: -26, speed: 1.5, dir: 1, len: 260, t: 0.3, s: 1.6 }
-  ];
 
   var W = 0, H = 0, dpr = 1, mx = 0, my = 0, cmx = 0, cmy = 0;
   function resize() {
@@ -257,47 +113,6 @@
     bindPts(starBuf);
     gl.drawArrays(gl.POINTS, 0, STAR_N);
 
-    // gemiler
-    gl.disable(gl.BLEND);
-    gl.enable(gl.DEPTH_TEST);
-    gl.useProgram(solid);
-    gl.uniformMatrix4fv(gl.getUniformLocation(solid, "VP"), false, VP);
-    gl.uniform3fv(gl.getUniformLocation(solid, "bg"), BG);
-    gl.uniform1f(gl.getUniformLocation(solid, "fogNear"), 60);
-    gl.uniform1f(gl.getUniformLocation(solid, "fogFar"), 320);
-    var glowData = [];
-    var span = narrow ? 0.55 : 1.0;
-    flights.forEach(function (f, idx) {
-      f.t += dt * f.speed / f.len;
-      if (f.t > 1) f.t -= 1;
-      var half = Math.abs(f.z) * Math.tan(0.4) * asp * 1.25 + 14;
-      var x = (f.t * 2 - 1) * half * f.dir;
-      var y = f.y * span + Math.sin(time * 0.3 + idx) * 0.8;
-      var yaw = f.dir > 0 ? Math.PI / 2 - 0.35 : -Math.PI / 2 + 0.35;
-      var M = trs(x, y, f.z, yaw, 0.08 + Math.sin(time * 0.2 + idx) * 0.04, Math.sin(time * 0.35 + idx * 2) * 0.12 * f.dir, f.s);
-      var mdl = models[f.m];
-      gl.uniformMatrix4fv(gl.getUniformLocation(solid, "M"), false, M);
-      gl.bindBuffer(gl.ARRAY_BUFFER, mdl.buf);
-      attr(solid, "p", 3, 36, 0); attr(solid, "n", 3, 36, 12); attr(solid, "c", 3, 36, 24);
-      gl.drawArrays(gl.TRIANGLES, 0, mdl.count);
-      mdl.glows.forEach(function (g) {
-        var w = xform(M, [g[0], g[1], g[2]]);
-        var flick = 0.85 + 0.15 * Math.sin(time * 23 + idx * 3 + g[0]);
-        glowData.push(w[0], w[1], w[2], g[4][0], g[4][1], g[4][2], flick, g[3] * f.s * 2.2);
-      });
-    });
-
-    // motor ışıkları (gemilerin önünde/arkasında doğru kalsın diye derinlik testiyle, yazmadan)
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-    gl.depthMask(false);
-    gl.useProgram(pts);
-    gl.uniformMatrix4fv(gl.getUniformLocation(pts, "VP"), false, VP);
-    gl.uniform1f(gl.getUniformLocation(pts, "px"), H * dpr * 0.5);
-    gl.bindBuffer(gl.ARRAY_BUFFER, glowBuf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(glowData), gl.DYNAMIC_DRAW);
-    bindPts(glowBuf);
-    gl.drawArrays(gl.POINTS, 0, glowData.length / 8);
-    gl.depthMask(true);
   }
 
   function attr(p, name, size, stride, off) {
@@ -312,4 +127,87 @@
   }
 
   if (reduce) draw(0, 8); else requestAnimationFrame(frame);
+})();
+
+// ---------- filo: oyundaki gemilerin render görüntüleri, çaprazlama süzülür ----------
+(function () {
+  var layer = document.getElementById("fleet");
+  if (!layer) return;
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // görüntüdeki burun yönü sol üst; motorlar sağ altta. eng: motor ağzı (görüntü pikseli), col: alev rengi
+  var SHIPS = [
+    { src: "ships/orion.webp", w: 509, h: 287, eng: [[438, 250, 1], [343, 250, .6], [453, 208, .6]], col: "110,255,160" },
+    { src: "ships/vega.webp", w: 593, h: 337, eng: [[385, 211, 1], [331, 233, .55]], col: "120,200,255" },
+    { src: "ships/altair.webp", w: 574, h: 361, eng: [[296, 254, .9], [457, 204, .9]], col: "255,190,90" },
+    { src: "ships/rigel.webp", w: 512, h: 286, eng: [[177, 228, .9], [401, 132, .9]], col: "170,255,120" }
+  ];
+  var ANG = 38.7 * Math.PI / 180;              // uçuş ekseni (yataydan)
+  // ship, genişlik (px, masaüstü), hız (px/sn), ayna (sağa uçar), uzaklık (0 yakın .. 1 uzak), başlangıç
+  var FLIGHTS = [
+    { s: 0, w: 330, v: 26, m: false, d: 0.1, t: 0.55 },
+    { s: 1, w: 210, v: 17, m: true, d: 0.45, t: 0.15 },
+    { s: 2, w: 150, v: 11, m: false, d: 0.75, t: 0.8 },
+    { s: 3, w: 250, v: 20, m: true, d: 0.3, t: 0.4 },
+    { s: 1, w: 110, v: 7, m: false, d: 0.95, t: 0.3 }
+  ];
+  var W = 0, H = 0, k = 1, seed = 20261215;
+  function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  function size() { W = window.innerWidth; H = window.innerHeight; k = W < 720 ? 0.6 : W < 1100 ? 0.8 : 1; }
+  window.addEventListener("resize", size); size();
+
+  FLIGHTS.sort(function (a, b) { return b.d - a.d; });   // uzaklar önce (arkada)
+  FLIGHTS.forEach(function (f) {
+    var sh = SHIPS[f.s];
+    var el = document.createElement("div");
+    el.className = "ship";
+    var img = new Image(); img.src = sh.src; img.alt = ""; img.decoding = "async";
+    el.appendChild(img);
+    f.plumes = sh.eng.map(function (e) {
+      var p = document.createElement("i");
+      p.style.left = (e[0] / sh.w * 100) + "%";
+      p.style.top = (e[1] / sh.h * 100) + "%";
+      p.style.setProperty("--c", sh.col);
+      p.style.setProperty("--k", e[2]);
+      el.appendChild(p);
+      return p;
+    });
+    el.style.opacity = (1 - f.d * 0.55).toFixed(2);
+    el.style.filter = "brightness(" + (1 - f.d * 0.45).toFixed(2) + ")";
+    f.el = el; f.sh = sh;
+    f.cx = 0.45 + rnd() * 0.5; f.cy = 0.15 + rnd() * 0.7;
+    layer.appendChild(el);
+  });
+
+  function place(f, time) {
+    var w = f.w * k, h = w * f.sh.h / f.sh.w;
+    var dx = (f.m ? 1 : -1) * Math.cos(ANG), dy = -Math.sin(ANG);
+    var L = W + H + w * 2;
+    var x = f.cx * W + dx * (f.t - 0.5) * L - w / 2;
+    var y = f.cy * H + dy * (f.t - 0.5) * L - h / 2;
+    var bob = Math.sin(time * 0.6 + f.s * 2) * 4 * (1 - f.d);
+    var rot = Math.sin(time * 0.4 + f.s) * 1.2;
+    f.el.style.width = w + "px";
+    f.el.style.transform = "translate3d(" + x.toFixed(1) + "px," + (y + bob).toFixed(1) + "px,0) rotate(" + rot.toFixed(2) + "deg)" + (f.m ? " scaleX(-1)" : "");
+    var fl = 0.82 + 0.18 * Math.sin(time * 19 + f.s * 5);
+    f.plumes.forEach(function (p) { p.style.opacity = fl.toFixed(2); });
+  }
+
+  var last = performance.now(), running = true;
+  function frame(now) {
+    if (!running) return;
+    var dt = Math.min((now - last) / 1000, 0.05); last = now;
+    FLIGHTS.forEach(function (f) {
+      var L = W + H + f.w * k * 2;
+      f.t += dt * f.v * k / L;
+      if (f.t > 1) { f.t = 0; f.cx = 0.45 + rnd() * 0.5; f.cy = 0.15 + rnd() * 0.7; }
+      place(f, now / 1000);
+    });
+    requestAnimationFrame(frame);
+  }
+  document.addEventListener("visibilitychange", function () {
+    running = !document.hidden;
+    if (running && !reduce) { last = performance.now(); requestAnimationFrame(frame); }
+  });
+  if (reduce) FLIGHTS.forEach(function (f) { place(f, 0); });
+  else requestAnimationFrame(frame);
 })();
