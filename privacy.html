@@ -9,7 +9,7 @@
 <body>
 <main>
   <h1>Privacy Policy</h1>
-  <p class="lead">Cosmic Miner · Effective date: December 16, 2026</p>
+  <p class="lead">Cosmic Miner · Effective date: December 23, 2026</p>
 
   <p>This policy explains what information the Cosmic Miner game ("the game", "we") collects, why, and what
   choices you have. Questions: <a href="mailto:infocosmicminer@gmail.com">infocosmicminer@gmail.com</a>.</p>
@@ -53,9 +53,17 @@
     <li><b>World Chat.</b> Messages you post in World Chat (plain text, up to 200 characters; links are not allowed)
     are stored on our server and shown to all players together with your name and level.</li>
     <li><b>Chat translation.</b> If you tap "Translate" under a World Chat message, only the text of that message is
-    sent to Google's Gemini API to translate it into your language. Your name, account or device details are not sent.
-    The translation is stored with the message so the same text is not sent again. Under Google's terms for the
-    Gemini API free tier, Google may use the submitted text to improve its products.</li>
+    sent to Anthropic's Claude API to translate it into your language. If Claude is not available, the text is sent to
+    Google's Gemini API instead. We do not add your name, account or device details. The translation is stored with the
+    message so the same text is not sent again. Under Google's terms for the Gemini API free tier, Google may use the
+    submitted text to improve its products.</li>
+    <li><b>Guilds (optional).</b> If you create or join a guild, we store your membership, your applications and
+    invitations, and the exp you earn for the guild. Other players can see the guild's name, level, logo and members.
+    The guild owner may upload a logo; a small copy (128 × 128 pixels) is shown to all players, and a logo reported by
+    several players is hidden. We store who reported it.</li>
+    <li><b>Guild Chat.</b> Messages you write in Guild Chat (up to 200 characters) are stored on our server and shown to
+    the members of your guild with your name and level. Messages older than 7 days are deleted when a new message is
+    written in that guild.</li>
     <li><b>Friends and blocks.</b> We store your friend requests, friends and the players you block.</li>
     <li><b>Reports.</b> If you report a player, we store the report (the reported player, the type of report and a short
     detail) so we can review it. A profile picture reported by several players is hidden.</li>
@@ -84,7 +92,7 @@
   <h2>2. How we use information</h2>
   <ul>
     <li>to run your account, cloud save and coin balance,</li>
-    <li>to run the leaderboard, messages, friends and gifts,</li>
+    <li>to run the leaderboard, messages, guilds, friends and gifts,</li>
     <li>to detect cheating and keep the game fair,</li>
     <li>to understand in summary form where new players get stuck and improve the game,</li>
     <li>to review reports and protect players from abuse (we may hide content or suspend accounts that break the
@@ -96,7 +104,9 @@
   <h2>3. Service providers</h2>
   <p>Account, save, coin, leaderboard and social data are stored with
   <a href="https://supabase.com/privacy">Supabase</a>. Sign in with Google is provided by Google. Payments are
-  processed by Google Play. Ads are provided by Google AdMob. Chat translation is provided by Google (Gemini API). These providers process data on our behalf under their
+  processed by Google Play. Ads are provided by Google AdMob. Chat translation is provided by
+  <a href="https://www.anthropic.com/legal/privacy">Anthropic</a> (Claude API) and, as a backup, by Google (Gemini API).
+  These providers process data on our behalf under their
   own privacy policies. Data is sent over encrypted connections (HTTPS).</p>
 
   <h2>4. Keeping and deleting your data</h2>
@@ -130,10 +140,15 @@
   <p><b>Sosyal:</b> seçersen profil resminin küçük bir kopyası (128 × 128) yüklenir ve diğer oyunculara görünür.
   Gönderdiğin mesajlar (en fazla 200 karakter), arkadaşların, engellediklerin, şikâyetlerin ve hediyeler sunucuda
   tutulur. World Chat'e yazdığın mesajlar (düz yazı, en fazla 200 karakter, link yok) adın ve seviyenle birlikte
-  tüm oyunculara görünür. Bir mesajın altındaki "Çevir"e basarsan yalnız o mesajın metni çeviri için Google'ın
-  Gemini API'sine gönderilir (adın, hesabın ya da cihaz bilgin gönderilmez); çeviri aynı metin tekrar gönderilmesin
-  diye mesajla birlikte saklanır. Gemini'nin ücretsiz katmanında Google gönderilen metni ürünlerini geliştirmek için
-  kullanabilir. Şikâyetleri inceleriz; kurallara uymayan içeriği gizleyebilir ya da hesabı askıya alabiliriz.</p>
+  tüm oyunculara görünür. Bir mesajın altındaki "Çevir"e basarsan yalnız o mesajın metni çeviri için Anthropic'in
+  Claude API'sine gönderilir; Claude kullanılamazsa Google'ın Gemini API'sine gönderilir. Adını, hesabını ya da cihaz
+  bilgini eklemeyiz. Çeviri, aynı metin tekrar gönderilmesin diye mesajla birlikte saklanır. Gemini'nin ücretsiz
+  katmanında Google gönderilen metni ürünlerini geliştirmek için kullanabilir. Şikâyetleri inceleriz; kurallara uymayan içeriği gizleyebilir ya da hesabı askıya alabiliriz.</p>
+  <p><b>Guild:</b> guild kurar ya da katılırsan üyeliğin, başvuruların, davetlerin ve guilde kazandırdığın exp saklanır.
+  Guildin adını, seviyesini, logosunu ve üyelerini diğer oyuncular görebilir. Guild sahibi logo yükleyebilir; küçük bir
+  kopyası (128 × 128) tüm oyunculara görünür, birkaç oyuncu şikâyet ederse gizlenir, şikâyet edenler kaydedilir. Guild
+  Chat mesajların (en fazla 200 karakter) sunucuda saklanır ve adın, seviyenle guild üyelerine görünür; 7 günden eski
+  mesajlar o guildde yeni mesaj yazılınca silinir.</p>
   <p><b>Satın alma ve reklam:</b> ödemeyi Google Play yapar, kart bilgin bize gelmez; ürünü teslim etmek ve doğrulamak
   için ürün, sipariş numarası ve satın alma jetonu saklanır. İsteğe bağlı ödüllü reklamlar Google AdMob ile
   gösterilir ve reklam kimliği gibi cihaz bilgilerini kullanabilir; gereken ülkelerde önce izin istenir. Konum,
