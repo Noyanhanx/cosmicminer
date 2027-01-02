@@ -9,7 +9,7 @@
 <body>
 <main>
   <h1>Privacy Policy</h1>
-  <p class="lead">Cosmic Miner · Effective date: December 30, 2026</p>
+  <p class="lead">Cosmic Miner · Effective date: January 2, 2027</p>
 
   <p>This policy explains what information the Cosmic Miner game ("the game", "we") collects, why, and what
   choices you have. Questions: <a href="mailto:infocosmicminer@gmail.com">infocosmicminer@gmail.com</a>.</p>
@@ -21,6 +21,10 @@
     or email is collected.</li>
     <li><b>Sign in with Google (optional).</b> If you choose it, we receive your Google account email address and
     profile name from Google. We use them only to identify your account and show them to you in the game.</li>
+    <li><b>Log in with Facebook (optional, Android).</b> If you choose it, we receive your Facebook user ID, public
+    profile (name and profile picture link) and, if you allow it, your email address from Facebook. We use them only to
+    identify your account and show your name and email address to you in the game. We never post to Facebook and we do not
+    see your friends list. To delete this data, <a href="delete-account.html">delete your account</a>.</li>
     <li><b>Email account (optional).</b> If you create an account with email and password, we store your email
     address. Your password is stored only in hashed form by our authentication provider.</li>
   </ul>
@@ -37,7 +41,12 @@
     to other players.</li>
     <li><b>Anti-cheat.</b> The game checks for modified saves and speed hacks on your device. If cheating is detected,
     a flag is saved and that account is left out of the leaderboard.</li>
-    <li><b>Gameplay statistics.</b> To improve the game, our own server records a few simple events linked to your
+    <li><b>Random device number.</b> The first time it runs, the game creates a random number, keeps it on your device
+    and sends it to our server with your account. The server stores the number of the device your account was last opened
+    on and when it was last seen. We use it only to keep an account open on one device at a time. It is not made from your
+    phone's hardware numbers and is not used for advertising. It is deleted from our server with your account, and from
+    your device when you uninstall the game.</li>
+    <li><b>Gameplay statistics.</b> To improve the game, we record a few simple events linked to your
     random player ID: when you open the game, how many missions you have completed, the steps of the beginner tips and
     the practice battle, and your total play time. We use them only in summary form (for example, how many new players
     come back the next day, or at which mission players stop). They are not shared with anyone and not used for
@@ -66,28 +75,35 @@
     written in that guild.</li>
     <li><b>Friends and blocks.</b> We store your friend requests, friends and the players you block.</li>
     <li><b>Reports.</b> If you report a player, we store the report (the reported player, the type of report and a short
-    detail) so we can review it. A profile picture reported by several players is hidden.</li>
+    detail) so we can review it. Nothing is hidden automatically when a player is reported; after the review we may remove
+    a profile picture or suspend the account.</li>
+    <li><b>Player market.</b> If you list or buy something on the player market, we store the item, the quantity, the price,
+    the status of the listing, and the seller and buyer accounts. Other players can see active listings.</li>
     <li><b>Gifts.</b> If you send a gift to a friend, we store the sender, the recipient, the item and its status.</li>
   </ul>
 
   <h3>Purchases and ads</h3>
   <ul>
-    <li><b>In-app purchases.</b> Payments are handled by Google Play (or the App Store). We never receive your card
+    <li><b>In-app purchases.</b> Payments are handled by Google Play. We never receive your card
     or payment details. We store the product, the order number and the purchase token to deliver the item and to
-    check that the purchase is real.</li>
+    check that the purchase is real. The iPhone version currently has no in-app purchases.</li>
     <li><b>Ads (rewarded ads).</b> The game may show optional rewarded ads through Google AdMob. AdMob may collect
     device identifiers (such as the advertising ID) and usage data to show and measure ads, as described in
     <a href="https://policies.google.com/technologies/ads">Google's advertising policy</a>. Where the law requires
-    it (for example in the EU/UK), the game asks for your consent first. If you buy "Remove Ads", no ads are shown.</li>
+    it (for example in the EU/UK), the game asks for your consent first. If you have "Remove Ads" (sold only on Android), you get the bonus rewards
+    without an ad; only the optional ads for extra range can still be watched.</li>
+    <li><b>Ads on iPhone.</b> On iPhone we ask AdMob only for non-personalized ads. The game does not ask for permission to
+    track you, so the iPhone's advertising identifier is not available to it or to AdMob.</li>
   </ul>
   <ul>
-    <li><b>Crash logs.</b> If the game closes unexpectedly while it is open on screen, the next time it starts it sends
-    the end of the game's own log from that session to our server, together with the game version, your device
+    <li><b>Crash logs.</b> If the game closes unexpectedly while it is open on screen, or the phone's graphics connection
+    is lost, it sends the end of the game's own log from that session to our server (after a crash, the next time it starts), together with the game version, your device
     model and operating system version. It is linked to your game account, used only to find and fix the problem,
     and deleted after 30 days. Access tokens and similar secrets are removed from the log before it is sent.</li>
   </ul>
-  <p>The game does not collect your location, contacts, phone number or other files on your device, and it does
-  not use third-party analytics or tracking services.</p>
+  <p>The game does not ask for your location. AdMob may estimate your approximate location (such as your city or region)
+  from your IP address. The game does not collect your contacts, phone number or other files on your device, and apart
+  from AdMob it does not use third-party analytics or tracking services.</p>
 
   <h2>2. How we use information</h2>
   <ul>
@@ -99,15 +115,18 @@
     rules),</li>
     <li>to deliver purchases and rewards for watched ads.</li>
   </ul>
-  <p>We do not sell your personal information and we do not use your Google data for advertising.</p>
+  <p>We do not sell your personal information and we do not use your Google or Facebook login data for advertising.</p>
 
   <h2>3. Service providers</h2>
-  <p>Account, save, coin, leaderboard and social data are stored with
-  <a href="https://supabase.com/privacy">Supabase</a>. Sign in with Google is provided by Google. Payments are
+  <p>Your cloud save, coin balance and history, leaderboard entry, profile picture, messages and chats, guild, friends,
+  blocks, gifts, device number and account email address (if any) are stored on a server we rent in Germany. Sign-in,
+  purchase records, player reports, crash logs and gameplay statistics are stored with
+  <a href="https://supabase.com/privacy">Supabase</a>, which also keeps a copy of your leaderboard entry, profile picture,
+  coin history and gifts. In this policy "our server" means both. Sign in with Google is provided by Google and login with Facebook by Meta. Payments are
   processed by Google Play. Ads are provided by Google AdMob. Chat translation is provided by
   <a href="https://www.anthropic.com/legal/privacy">Anthropic</a> (Claude API) and, as a backup, by Google (Gemini API).
   These providers process data on our behalf under their
-  own privacy policies. Data is sent over encrypted connections (HTTPS).</p>
+  own privacy policies. Data is sent over encrypted connections (HTTPS, and DTLS in the online map).</p>
 
   <h2>4. Keeping and deleting your data</h2>
   <p>We keep your data while your account exists. You can delete your account and all of its data at any time in
@@ -133,28 +152,45 @@
   <p><b>Oyun verisi:</b> ilerlemen cihazında şifreli saklanır, bir kopyası da sunucumuzda (bulut kayıt) tutulur.
   Hileyi önlemek için coin bakiyen ve her coin hareketi (tür, miktar, zaman) sunucuda kayıtlıdır. Liderlik için
   adın, seviyen, kozmetik puanın ve bilgi yarışması puanın tutulur ve diğer oyunculara görünür. Hile algılanırsa
-  hesap liderlik tablosuna alınmaz. Oyunu geliştirmek için kendi sunucumuz rastgele oyuncu kimliğine bağlı birkaç
-  basit olayı kaydeder: oyunu açman, tamamladığın görev sayısı, başlangıç ipuçları ve deneme savaşı adımları, toplam
+  hesap liderlik tablosuna alınmaz. Oyunu geliştirmek için rastgele oyuncu kimliğine bağlı birkaç
+  basit olayı kaydederiz: oyunu açman, tamamladığın görev sayısı, başlangıç ipuçları ve deneme savaşı adımları, toplam
   oyun süren. Bunlar yalnız özet olarak (ör. yeni oyuncuların kaçı ertesi gün döndü, oyuncular hangi görevde bıraktı)
   kullanılır, kimseyle paylaşılmaz, reklam için kullanılmaz.</p>
+  <p><b>Rastgele cihaz numarası:</b> oyun ilk açılışta rastgele bir numara üretir, cihazında saklar ve hesabınla birlikte
+  sunucumuza gönderir. Sunucu, hesabının en son açıldığı cihazın numarasını ve son görülme zamanını tutar. Yalnız bir
+  hesabın aynı anda tek cihazda açık kalması için kullanılır; telefonunun donanım numaralarından üretilmez, reklam için
+  kullanılmaz. Hesabın silinince sunucumuzdan, oyunu kaldırınca cihazından silinir.</p>
+  <p><b>Verilerin yeri:</b> bulut kaydın, coin bakiyen ve geçmişin, liderlik kaydın, profil resmin, mesajların ve sohbetler,
+  guildin, arkadaşların, engellediklerin, hediyelerin, cihaz numaran ve varsa hesap e-postan Almanya'da kiraladığımız
+  sunucuda durur. Giriş, satın alma kayıtları, oyuncu şikâyetleri, kilitlenme günlükleri ve oyun istatistikleri
+  <a href="https://supabase.com/privacy">Supabase</a>'dedir; liderlik kaydının, profil resminin, coin geçmişinin ve
+  hediyelerinin bir kopyası da orada tutulur. Bu metinde "sunucumuz" ikisini birden anlatır.</p>
   <p><b>Sosyal:</b> seçersen profil resminin küçük bir kopyası (128 × 128) yüklenir ve diğer oyunculara görünür.
   Gönderdiğin mesajlar (en fazla 200 karakter), arkadaşların, engellediklerin, şikâyetlerin ve hediyeler sunucuda
   tutulur. World Chat'e yazdığın mesajlar (düz yazı, en fazla 200 karakter, link yok) adın ve seviyenle birlikte
   tüm oyunculara görünür. Bir mesajın altındaki "Çevir"e basarsan yalnız o mesajın metni çeviri için Anthropic'in
   Claude API'sine gönderilir; Claude kullanılamazsa Google'ın Gemini API'sine gönderilir. Adını, hesabını ya da cihaz
   bilgini eklemeyiz. Çeviri, aynı metin tekrar gönderilmesin diye mesajla birlikte saklanır. Gemini'nin ücretsiz
-  katmanında Google gönderilen metni ürünlerini geliştirmek için kullanabilir. Şikâyetleri inceleriz; kurallara uymayan içeriği gizleyebilir ya da hesabı askıya alabiliriz.</p>
+  katmanında Google gönderilen metni ürünlerini geliştirmek için kullanabilir. Şikâyet edilen oyuncunun hiçbir şeyi
+  kendiliğinden gizlenmez; şikâyetleri inceleriz, kurallara uymayan profil resmini kaldırabilir ya da hesabı askıya alabiliriz.</p>
   <p><b>Guild:</b> guild kurar ya da katılırsan üyeliğin, başvuruların, davetlerin ve guilde kazandırdığın exp saklanır.
   Guildin adını, seviyesini, logosunu ve üyelerini diğer oyuncular görebilir. Guild sahibi logo yükleyebilir; küçük bir
   kopyası (128 × 128) tüm oyunculara görünür, birkaç oyuncu şikâyet ederse gizlenir, şikâyet edenler kaydedilir. Guild
   Chat mesajların (en fazla 200 karakter) sunucuda saklanır ve adın, seviyenle guild üyelerine görünür; 7 günden eski
   mesajlar o guildde yeni mesaj yazılınca silinir.</p>
+  <p><b>Oyuncu pazarı:</b> pazara ilan koyar ya da pazardan alırsan ürün, miktar, fiyat, ilanın durumu, satıcı ve alıcı
+  hesabı saklanır. Açık ilanları diğer oyuncular görebilir.</p>
   <p><b>Satın alma ve reklam:</b> ödemeyi Google Play yapar, kart bilgin bize gelmez; ürünü teslim etmek ve doğrulamak
-  için ürün, sipariş numarası ve satın alma jetonu saklanır. İsteğe bağlı ödüllü reklamlar Google AdMob ile
-  gösterilir ve reklam kimliği gibi cihaz bilgilerini kullanabilir; gereken ülkelerde önce izin istenir. Konum,
-  rehber, telefon numarası toplanmaz; üçüncü taraf analiz/izleme hizmeti kullanılmaz. Verilerini satmayız.</p>
-  <p><b>Kilitlenme günlüğü:</b> oyun ekrandayken beklenmedik biçimde kapanırsa, bir sonraki açılışta o çalışmanın oyun
-  günlüğünün son kısmı, oyun sürümü, cihaz modeli ve işletim sistemi sürümüyle sunucumuza gönderilir. Hesabına
+  için ürün, sipariş numarası ve satın alma jetonu saklanır. iPhone sürümünde şu an uygulama içi satın alma yoktur.
+  Yalnız Android'de satılan "Reklamları Kaldır" sende varsa ek ödüller reklamsız verilir; yalnız ek menzil için isteğe bağlı
+  reklamlar yine izlenebilir. İsteğe bağlı ödüllü reklamlar Google AdMob ile
+  gösterilir ve reklam kimliği gibi cihaz bilgilerini kullanabilir; gereken ülkelerde önce izin istenir. iPhone'da
+  AdMob'dan yalnız kişiselleştirilmemiş reklam isteriz; oyun takip izni istemez, bu yüzden iPhone'un reklam kimliğine ne
+  oyun ne AdMob erişebilir. Oyun konumunu istemez; AdMob IP adresinden yaklaşık konumunu (ör. şehir ya da bölge) tahmin
+  edebilir. Rehber ve telefon numarası toplanmaz; AdMob dışında üçüncü taraf analiz/izleme hizmeti kullanılmaz. Verilerini
+  satmayız.</p>
+  <p><b>Kilitlenme günlüğü:</b> oyun ekrandayken beklenmedik biçimde kapanırsa (bir sonraki açılışta) ya da telefonun grafik
+  bağlantısı koparsa o çalışmanın oyun günlüğünün son kısmı, oyun sürümü, cihaz modeli ve işletim sistemi sürümüyle sunucumuza gönderilir. Hesabına
   bağlıdır, yalnız sorunu bulup düzeltmek için kullanılır ve 30 gün sonra silinir; erişim jetonları gönderilmeden
   silinir.</p>
   <p><b>Silme:</b> hesabını ve tüm verilerini oyunda <b>Hesap → Hesabı Sil</b> ile silebilirsin: misafir hesap
